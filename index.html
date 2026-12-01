@@ -264,6 +264,17 @@ body{
 }
 .btn.primary:hover,.btn.buy:hover{background:linear-gradient(135deg,rgba(255,170,60,.5),rgba(255,90,20,.42));border-color:var(--gold);box-shadow:0 0 20px rgba(255,160,50,.35)}
 
+/* ───────── LIKE ───────── */
+.like{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:clamp(18px,3vh,28px);position:relative;z-index:3}
+.like-btn{gap:8px}
+.like-btn .heart{color:var(--ember);font-size:1rem;transition:transform .25s}
+.like-btn.on{border-color:rgba(255,190,90,.65);background:linear-gradient(135deg,rgba(255,170,60,.26),rgba(255,90,20,.2));color:#fff4dc}
+.like-btn:disabled{cursor:default}
+.like-btn.pop .heart{animation:heartPop .5s ease}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1)}}
+.like-count{font:400 .8rem/1 var(--display);letter-spacing:.08em;color:var(--muted)}
+.like-count b{color:#fff;font-weight:700}
+
 /* ───────── BOOKS ───────── */
 .books{position:relative;z-index:1;padding:clamp(56px,10vh,110px) 20px 40px}
 .sec-head{text-align:center;max-width:680px;margin:0 auto clamp(32px,6vh,52px)}
@@ -374,6 +385,11 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-siz
         <a class="btn" href="https://iamguganesh.github.io/ZENON-ARCHIVE-COMICS/">ZENON ARCHIVE COMICS</a>
         <a class="btn" href="https://iamguganesh.github.io/gaming-portal/">Gaming section</a>
     </div>
+
+    <div class="like rv" id="like" hidden style="--w:4.6s;--d:1s">
+  <button class="btn like-btn" id="likeBtn" type="button" aria-pressed="false"><span class="heart" aria-hidden="true">♥</span><span id="likeAct">Like</span></button>
+  <span class="like-count" aria-live="polite"><b id="likeNum">0</b> <span id="likeLbl">likes</span></span>
+</div>
 
     <a class="cue rv" href="#books" aria-label="Scroll to the books" style="--w:4.9s;--d:1s"><span>SCROLL</span><i></i></a>
   </section>
@@ -906,5 +922,25 @@ fontWait.then(fontsReady, fontsReady);
 
 })();
 </script>
+
+<script>
+(function(){
+var DB="https://zenon-archive-default-rtdb.asia-southeast1.firebasedatabase.app/";
+var box=document.getElementById('like'); if(!box||DB.indexOf('PASTE')===0) return;
+var btn=document.getElementById('likeBtn'),num=document.getElementById('likeNum'),lbl=document.getElementById('likeLbl'),act=document.getElementById('likeAct');
+var URL_=DB.replace(/\/$/,'')+'/likes.json',KEY='zenon-liked',n=0,liked=false;
+try{liked=localStorage.getItem(KEY)==='1'}catch(e){}
+function fmt(v){return v>=1000?(v/1000).toFixed(v>=10000?0:1)+'K':String(v)}
+function paint(){num.textContent=fmt(n);lbl.textContent=n===1?'like':'likes';act.textContent=liked?'Liked':'Like';btn.classList.toggle('on',liked);btn.setAttribute('aria-pressed',liked);btn.disabled=liked}
+fetch(URL_).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(v){n=+v||0;paint();box.hidden=false}).catch(function(){});
+btn.addEventListener('click',function(){
+  if(liked)return; liked=true;n++;paint();
+  btn.classList.add('pop');try{localStorage.setItem(KEY,'1')}catch(e){}
+  fetch(URL_,{method:'PUT',body:JSON.stringify({'.sv':{increment:1}})}).then(function(r){if(!r.ok)throw 0}).catch(function(){liked=false;n--;try{localStorage.removeItem(KEY)}catch(e){}btn.classList.remove('pop');paint()});
+});
+})();
+</script>
+
 </body>
 </html>
+
